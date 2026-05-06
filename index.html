@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nimbus — Weather App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="weather-clear" id="app-body">
+
+  <!-- Animated Background Layers -->
+  <div class="bg-scene" id="bg-scene">
+    <div class="bg-layer bg-gradient" id="bg-gradient"></div>
+    <div class="bg-layer bg-particles" id="bg-particles"></div>
+    <div class="bg-layer bg-overlay"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">◎</span>
+        <span class="logo-text">Nimbus</span>
+      </div>
+      <button class="geo-btn" id="geoBtn" title="Usar minha localização">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+        </svg>
+        <span>Minha localização</span>
+      </button>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrapper">
+      <div class="search-box" id="searchBox">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="cityInput"
+          class="search-input"
+          placeholder="Buscar cidade..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="search-btn" id="searchBtn">Buscar</button>
+      </div>
+      <div class="search-suggestions" id="suggestions"></div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" id="loadingState">
+      <div class="loader-ring"></div>
+      <p class="loading-text">Carregando dados climáticos...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state hidden" id="errorState">
+      <div class="error-icon">⚠</div>
+      <p class="error-title" id="errorTitle">Cidade não encontrada</p>
+      <p class="error-sub" id="errorSub">Verifique o nome e tente novamente.</p>
+    </div>
+
+    <!-- Weather Card -->
+    <div class="weather-card hidden" id="weatherCard">
+
+      <!-- Card Top -->
+      <div class="card-top">
+        <div class="location-info">
+          <h1 class="city-name" id="cityName">—</h1>
+          <p class="country-date" id="countryDate">—</p>
+        </div>
+        <div class="weather-icon-wrap">
+          <img class="weather-icon" id="weatherIcon" src="" alt="ícone do clima" />
+          <div class="icon-glow" id="iconGlow"></div>
+        </div>
+      </div>
+
+      <!-- Temperature -->
+      <div class="temp-block">
+        <span class="temp-value" id="tempValue">--</span>
+        <span class="temp-unit">°C</span>
+        <div class="temp-range">
+          <span id="tempMin">↓ --°</span>
+          <span id="tempMax">↑ --°</span>
+        </div>
+      </div>
+
+      <!-- Weather Description -->
+      <div class="weather-desc-wrap">
+        <span class="weather-desc" id="weatherDesc">—</span>
+        <span class="feels-like" id="feelsLike">Sensação: --°C</span>
+      </div>
+
+      <!-- Divider -->
+      <div class="card-divider"></div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a7 7 0 0 1 7 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/>
+            </svg>
+          </div>
+          <span class="stat-value" id="humidity">--%</span>
+          <span class="stat-label">Umidade</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+            </svg>
+          </div>
+          <span class="stat-value" id="windSpeed">-- km/h</span>
+          <span class="stat-label">Vento</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+            </svg>
+          </div>
+          <span class="stat-value" id="pressure">-- hPa</span>
+          <span class="stat-label">Pressão</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </div>
+          <span class="stat-value" id="visibility">-- km</span>
+          <span class="stat-label">Visibilidade</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/>
+            </svg>
+          </div>
+          <span class="stat-value" id="sunrise">--:--</span>
+          <span class="stat-label">Nascer do Sol</span>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="8" y1="6" x2="16" y2="6"/>
+            </svg>
+          </div>
+          <span class="stat-value" id="sunset">--:--</span>
+          <span class="stat-label">Pôr do Sol</span>
+        </div>
+      </div>
+
+      <!-- Forecast Strip -->
+      <div class="card-divider"></div>
+      <div class="forecast-section">
+        <h3 class="forecast-title">Previsão 5 dias</h3>
+        <div class="forecast-strip" id="forecastStrip">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- /weather-card -->
+
+    <!-- Prompt State (initial) -->
+    <div class="prompt-state" id="promptState">
+      <div class="prompt-icon">🌍</div>
+      <p class="prompt-title">Descubra o clima em qualquer lugar</p>
+      <p class="prompt-sub">Permita sua localização ou busque uma cidade acima</p>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Config Modal for API Key -->
+  <div class="modal-overlay hidden" id="apiModal">
+    <div class="modal-box">
+      <h2 class="modal-title">🔑 Chave da API necessária</h2>
+      <p class="modal-desc">Insira sua chave da <strong>OpenWeatherMap API</strong> para continuar. Ela será salva no seu navegador.</p>
+      <input type="text" id="apiKeyInput" class="modal-input" placeholder="Ex: a1b2c3d4e5f6..." />
+      <div class="modal-actions">
+        <a href="https://home.openweathermap.org/api_keys" target="_blank" class="modal-link">Obter chave grátis →</a>
+        <button class="modal-save-btn" id="saveApiBtn">Salvar e Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/weather.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
